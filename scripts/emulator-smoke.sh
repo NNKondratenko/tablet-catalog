@@ -155,16 +155,21 @@ must "Гостиная" "home after idle"
 mustnt "Характеристики" "item after idle"
 shot 10-after-idle
 
-# The app killed (a crash, an update): Home brings the catalogue back and it re-locks.
-adb shell am force-stop "$PKG"
-sleep 2
-adb shell input keyevent KEYCODE_HOME
-sleep 6
+# The tablet reboots (a power cut overnight): the catalogue comes up instead of the launcher
+# and locks itself again. (am force-stop is no test here: a device owner in lock task survives it.)
+adb reboot
+adb wait-for-device
+for _ in $(seq 1 90); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+sleep 25
 top_activity
-top_activity | grep -q "$PKG" || { echo "FAIL: the catalogue is not the home screen in kiosk mode"; exit 1; }
+top_activity | grep -q "$PKG" || { echo "FAIL: after a reboot the catalogue is not on screen"; exit 1; }
 state=$(lock_state)
-echo "lock task state after restart: $state"
-[ "$state" = "LOCKED" ] || { echo "FAIL: kiosk did not re-lock after a restart"; exit 1; }
+echo "lock task state after reboot: $state"
+[ "$state" = "LOCKED" ] || { echo "FAIL: kiosk did not re-lock after a reboot"; exit 1; }
+shot 10b-after-reboot
 
 # A wrong PIN is refused.
 hold "logo"
@@ -185,10 +190,12 @@ echo "lock task state after exit: $state"
 
 # 3. Content from the tablet's folder, without a new build.
 DIR=/sdcard/Android/data/$PKG/files/catalog
-adb shell mkdir -p "$DIR"
+adb shell ls "$DIR" || true
 cp -r app/src/main/assets/catalog "$OUT/device-catalog"
 sed -i 's/Делаем в своей мастерской/Новая коллекция уже в салоне/' "$OUT/device-catalog/catalog.json"
-adb push "$OUT/device-catalog/." "$DIR/" >/dev/null
+adb shell mkdir -p "$DIR/images" || true
+adb push "$OUT/device-catalog/catalog.json" "$DIR/catalog.json" >/dev/null
+adb push "$OUT"/device-catalog/images/*.jpg "$DIR/images/" >/dev/null
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$ACT"
 sleep 5

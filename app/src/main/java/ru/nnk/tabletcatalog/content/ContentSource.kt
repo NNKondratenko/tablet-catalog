@@ -34,6 +34,8 @@ class ContentSource(private val context: Context) {
 
     fun load(): State {
         val dir = deviceDir
+        // An empty catalog/images/ waits on the tablet, so whoever connects it over USB sees where to copy.
+        dir?.let { runCatching { File(it, "images").mkdirs() } }
         var deviceErrors = emptyList<String>()
         val deviceFile = dir?.let { File(it, CATALOG_FILE) }
         if (deviceFile != null && deviceFile.isFile) {
