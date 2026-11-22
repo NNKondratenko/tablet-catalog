@@ -141,6 +141,8 @@ top_activity
 top_activity | grep -q "$PKG" || { echo "FAIL: Home left the kiosk"; exit 1; }
 
 # Idle: a visitor leaves the catalogue on an item card; after 30 s it is back at home.
+tap "logo"
+must "Спальня" "home after a tap on the logo"
 tap "Спальня"
 tap "Кровати"
 tap "Тишина"
