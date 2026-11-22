@@ -155,7 +155,7 @@ catalog/
 
 | | |
 |---|---|
-| ![Телефон: главная](docs/screenshots/13-phone-home.png) | ![Телефон: карточка](docs/screenshots/14-phone-item.png) |
+| ![Телефон: главная](docs/screenshots/14-phone-home.png) | ![Телефон: карточка](docs/screenshots/15-phone-item.png) |
 
 ## Стек
 

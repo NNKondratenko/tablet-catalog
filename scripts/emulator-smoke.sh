@@ -204,10 +204,14 @@ adb shell mkdir -p "$DIR/images" || true
 adb push "$OUT/device-catalog/catalog.json" "$DIR/catalog.json" >/dev/null
 adb push "$OUT"/device-catalog/images/*.jpg "$DIR/images/" >/dev/null
 adb shell ls -la "$DIR" || true
-adb shell grep -c "Новая коллекция" "$DIR/catalog.json" || true
-adb shell am force-stop "$PKG"
-adb shell am start -W -n "$ACT"
-sleep 5
+# Staff press «Перечитать контент» in the service menu (a device owner app can't be force-stopped).
+reload_content() {
+  open_admin
+  tap "Перечитать контент"
+  sleep 3
+}
+reload_content
+tap "service-close"
 dump
 if ! has "Новая коллекция уже в салоне"; then
   adb logcat -d -s Catalog | tail -5
@@ -217,30 +221,27 @@ if ! has "Новая коллекция уже в салоне"; then
   exit 1
 fi
 shot 12-device-content
-# A broken file there falls back to the built-in content.
-echo '{ "company": ' | adb shell "cat > $DIR/catalog.json"
-adb shell am force-stop "$PKG"
-adb shell am start -W -n "$ACT"
-sleep 5
-must "Делаем в своей мастерской" "built-in content after a broken file"
-open_admin
+# A broken file there: the built-in content stays, the service menu says what is wrong.
+echo '{ "company": ' > "$OUT/broken.json"
+adb push "$OUT/broken.json" "$DIR/catalog.json" >/dev/null
+reload_content
 must "Файл на планшете не принят" "service menu lists the broken file"
-shot 12-broken-device-file
+shot 13-broken-device-file
 tap "service-close"
-adb shell rm -rf "$DIR"
+must "Делаем в своей мастерской" "built-in content after a broken file"
+adb shell rm -rf "$DIR" || true
 
-# 4. Phone layout on the same build.
+# 4. Phone layout on the same build (the window resizes, the app follows without a restart).
 adb shell wm size 1080x2400
 adb shell wm density 420
-adb shell am force-stop "$PKG"
-adb shell am start -W -n "$ACT"
-sleep 5
-shot 13-phone-home
+sleep 4
+tap "logo"
+shot 14-phone-home
 tap "Гостиная"
 tap "Стеллажи"
 tap "Ритм"
 must "Характеристики" "phone item card"
-shot 14-phone-item
+shot 15-phone-item
 adb shell wm size reset
 adb shell wm density reset
 
