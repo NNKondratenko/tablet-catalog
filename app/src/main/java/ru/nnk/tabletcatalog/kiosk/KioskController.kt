@@ -93,6 +93,7 @@ class KioskController(private val activity: Activity) {
             dpm.clearPackagePersistentPreferredActivities(admin, activity.packageName)
             setHomeAlias(false)
             dpm.setLockTaskPackages(admin, emptyArray())
+            runCatching { dpm.setKeyguardDisabled(admin, false) }
         }
         window(false)
     }
@@ -115,6 +116,9 @@ class KioskController(private val activity: Activity) {
                 addCategory(Intent.CATEGORY_DEFAULT)
             }
             dpm.addPersistentPreferredActivity(admin, home, homeTrampoline)
+            // No swipe-to-unlock screen after a reboot: the showroom tablet opens straight into the
+            // catalogue. (Android refuses this while a screen-lock PIN is set; then it stays.)
+            runCatching { dpm.setKeyguardDisabled(admin, true) }
             if (!isLocked) startLockTask()
         } else if (userAction && !isLocked) {
             // Screen pinning asks the user every time: only when the mode is switched on by hand.

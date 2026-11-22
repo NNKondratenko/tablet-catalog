@@ -187,6 +187,8 @@ sleep 3
 state=$(lock_state)
 echo "lock task state after exit: $state"
 [ "$state" = "NONE" ] || { echo "FAIL: kiosk did not unlock"; exit 1; }
+must "Гостиная" "the catalogue stays on screen after the kiosk is off"
+shot 11b-kiosk-off
 
 # 3. Content from the tablet's folder, without a new build.
 DIR=/sdcard/Android/data/$PKG/files/catalog
