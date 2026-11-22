@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An alder leaf: the mark of the Ol'khovo workshop. Drawn inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F4F1EC"
+        android:pathData="M54,27 C69,36 75,52 66,66 C62,72 58,75 54,77 C50,75 46,72 42,66 C33,52 39,36 54,27 Z" />
+    <path
+        android:strokeColor="#2F4A3A"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M54,36 L54,84 M54,48 L62,42 M54,48 L46,42 M54,58 L64,51 M54,58 L44,51 M54,67 L61,62 M54,67 L47,62" />
+    <path
+        android:strokeColor="#F4F1EC"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,77 L54,84" />
+</vector>

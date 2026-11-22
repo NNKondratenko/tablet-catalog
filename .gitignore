@@ -1,0 +1,14 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.claude/
+out/
+shots/
+# The release key lives outside the repo (GitHub secrets + the owner's backup).
+*.jks
+*.keystore
+release.p12
+__pycache__/

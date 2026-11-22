@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ольхово. Каталог</string>
+    <string name="admin_label">Режим киоска</string>
+    <string name="admin_description">Закрепляет каталог на экране планшета в шоуруме.</string>
+</resources>
