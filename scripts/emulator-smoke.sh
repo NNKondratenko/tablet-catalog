@@ -203,10 +203,20 @@ sed -i 's/Делаем в своей мастерской/Новая колле�
 adb shell mkdir -p "$DIR/images" || true
 adb push "$OUT/device-catalog/catalog.json" "$DIR/catalog.json" >/dev/null
 adb push "$OUT"/device-catalog/images/*.jpg "$DIR/images/" >/dev/null
+adb shell ls -la "$DIR" || true
+adb shell grep -c "Новая коллекция" "$DIR/catalog.json" || true
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$ACT"
 sleep 5
-must "Новая коллекция уже в салоне" "content from the tablet folder"
+dump
+if ! has "Новая коллекция уже в салоне"; then
+  adb logcat -d -s Catalog | tail -5
+  open_admin
+  shot 99-content-diagnostics
+  echo "FAIL: content from the tablet folder not shown"
+  exit 1
+fi
+shot 12-device-content
 # A broken file there falls back to the built-in content.
 echo '{ "company": ' | adb shell "cat > $DIR/catalog.json"
 adb shell am force-stop "$PKG"

@@ -1,6 +1,7 @@
 package ru.nnk.tabletcatalog.content
 
 import android.content.Context
+import android.util.Log
 import coil3.request.ImageRequest
 import java.io.File
 
@@ -39,12 +40,22 @@ class ContentSource(private val context: Context) {
         var deviceErrors = emptyList<String>()
         val deviceFile = dir?.let { File(it, CATALOG_FILE) }
         if (deviceFile != null && deviceFile.isFile) {
-            val text = runCatching { deviceFile.readText() }.getOrElse { "" }
-            when (val r = CatalogParser.parse(text) { File(dir, it).isFile }) {
-                is CatalogParser.Result.Ok ->
-                    return State.Ready(r.catalog, Origin.Device, r.warnings, emptyList(), System.currentTimeMillis())
-                is CatalogParser.Result.Failed -> deviceErrors = r.errors
+            val result = runCatching { deviceFile.readText() }.fold(
+                onSuccess = { text -> CatalogParser.parse(text) { File(dir, it).isFile } },
+                onFailure = { e -> CatalogParser.Result.Failed(listOf("Файл ${deviceFile.path} не читается: ${e.message}")) },
+            )
+            when (result) {
+                is CatalogParser.Result.Ok -> {
+                    Log.i(TAG, "catalogue from the tablet folder ${deviceFile.parent}")
+                    return State.Ready(result.catalog, Origin.Device, result.warnings, emptyList(), System.currentTimeMillis())
+                }
+                is CatalogParser.Result.Failed -> {
+                    Log.w(TAG, "tablet folder rejected: ${result.errors.joinToString(" | ")}")
+                    deviceErrors = result.errors
+                }
             }
+        } else {
+            Log.i(TAG, "no ${deviceFile?.path}: built-in catalogue")
         }
         val text = try {
             context.assets.open("$ASSET_ROOT/$CATALOG_FILE").bufferedReader().use { it.readText() }
@@ -82,6 +93,7 @@ class ContentSource(private val context: Context) {
     }
 
     companion object {
+        private const val TAG = "Catalog"
         const val ASSET_ROOT = "catalog"
         const val CATALOG_FILE = "catalog.json"
     }
