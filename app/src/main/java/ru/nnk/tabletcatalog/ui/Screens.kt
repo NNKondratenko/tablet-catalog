@@ -131,42 +131,62 @@ fun HomeScreen(state: ContentSource.State.Ready, source: ContentSource, nav: Nav
     val wide = LocalWide.current
     val company = state.catalog.company
     val sections = state.catalog.sections
-    val columns = if (wide) (if (sections.size <= 4) 2 else 3) else 1
     val g = gutter()
+    // A showroom tablet shows every section at once, no scrolling: up to 6 tiles fill the screen.
+    if (wide && sections.size <= 6) {
+        val columns = if (sections.size <= 4) 2 else 3
+        Column(Modifier.fillMaxSize().padding(g), verticalArrangement = Arrangement.spacedBy(g)) {
+            company.tagline?.let { Tagline(it) }
+            sections.chunked(columns).forEach { row ->
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(g)) {
+                    row.forEach { section ->
+                        SectionTile(section, state, source, Modifier.weight(1f).fillMaxHeight()) {
+                            nav.open(Route.Section(section.id))
+                        }
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            company.footer?.let { Footer(it) }
+        }
+        return
+    }
     LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
+        columns = GridCells.Fixed(if (wide) 3 else 1),
         contentPadding = PaddingValues(g),
         horizontalArrangement = Arrangement.spacedBy(g),
         verticalArrangement = Arrangement.spacedBy(g),
         modifier = Modifier.fillMaxSize(),
     ) {
-        company.tagline?.let { tagline ->
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    tagline,
-                    style = MaterialTheme.typography.displaySmall,
-                    modifier = Modifier.widthIn(max = 900.dp).padding(bottom = 4.dp),
-                )
-            }
-        }
+        company.tagline?.let { item(span = { GridItemSpan(maxLineSpan) }) { Tagline(it) } }
         items(sections, key = { it.id }) { section ->
-            SectionTile(section, state, source) { nav.open(Route.Section(section.id)) }
-        }
-        company.footer?.let { footer ->
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(footer, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionTile(section, state, source, Modifier.fillMaxWidth().aspectRatio(if (wide) 1.6f else 1.5f)) {
+                nav.open(Route.Section(section.id))
             }
         }
+        company.footer?.let { item(span = { GridItemSpan(maxLineSpan) }) { Footer(it) } }
     }
 }
 
 @Composable
-private fun SectionTile(section: Section, state: ContentSource.State.Ready, source: ContentSource, onClick: () -> Unit) {
+private fun Tagline(text: String) {
+    Text(
+        text,
+        style = if (LocalWide.current) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+        modifier = Modifier.widthIn(max = 900.dp),
+    )
+}
+
+@Composable
+private fun Footer(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun SectionTile(section: Section, state: ContentSource.State.Ready, source: ContentSource, modifier: Modifier, onClick: () -> Unit) {
     val wide = LocalWide.current
     Box(
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(if (wide) 1.6f else 1.5f)
+        modifier
             .clip(CardShape)
             .clickable(onClick = onClick),
     ) {
