@@ -231,6 +231,8 @@ fun SectionScreen(section: Section, state: ContentSource.State.Ready, source: Co
                 picture = sub.coverOrFirst,
                 state = state,
                 source = source,
+                // Two or three tiles across a tablet: a wider picture keeps the captions on screen.
+                pictureRatio = if (LocalWide.current) 16f / 9f else 4f / 3f,
             ) { nav.open(Route.Subsection(section.id, sub.id)) }
         }
     }
@@ -285,6 +287,7 @@ private fun Tile(
     state: ContentSource.State.Ready,
     source: ContentSource,
     price: String? = null,
+    pictureRatio: Float = 4f / 3f,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -294,7 +297,7 @@ private fun Tile(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column {
-            Picture(picture, state, source, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+            Picture(picture, state, source, Modifier.fillMaxWidth().aspectRatio(pictureRatio))
             Column(Modifier.padding(16.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (caption != null) {
