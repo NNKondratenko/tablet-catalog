@@ -9,12 +9,25 @@ PKG=ru.nnk.tabletcatalog
 ACT="$PKG/.MainActivity"
 mkdir -p "$OUT"
 
-dump() {
+dump_raw() {
   for _ in 1 2 3; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 && return 0
     sleep 1
   done
   echo "uiautomator dump failed"
+}
+# A slow CI emulator now and then shows "<system app> isn't responding" over everything: wait it out.
+dump() {
+  dump_raw
+  for _ in 1 2 3; do
+    grep -q "responding" "$OUT/ui.xml" || return 0
+    echo "ANR dialog on screen: pressing Wait"
+    local b
+    b=$(grep -o '<node [^>]*text="Wait"[^>]*>' "$OUT/ui.xml" | head -1 | grep -o '[0-9][0-9]*' | tail -4 | tr '\n' ' ')
+    if [ -n "$b" ]; then set -- $b; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); else adb shell input keyevent KEYCODE_BACK; fi
+    sleep 3
+    dump_raw
+  done
 }
 shot() { sleep 1; adb exec-out screencap -p > "$OUT/$1.png"; dump; cp "$OUT/ui.xml" "$OUT/$1.xml" || true; echo "screenshot $1"; }
 has() { grep -q "$1" "$OUT/ui.xml"; }
@@ -53,6 +66,9 @@ open_admin() {
   must "Служебное меню" "service menu after the PIN"
 }
 
+# Let the freshly booted emulator settle (the launcher is slow to start on CI).
+sleep 25
+adb shell settings put global hide_error_dialogs 1 || true
 adb logcat -c
 adb install -r "$APK"
 # Landscape, as the tablet stands in a showroom.
