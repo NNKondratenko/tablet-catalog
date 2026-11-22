@@ -187,6 +187,11 @@ sleep 3
 state=$(lock_state)
 echo "lock task state after exit: $state"
 [ "$state" = "NONE" ] || { echo "FAIL: kiosk did not unlock"; exit 1; }
+# Switching the kiosk off gives the tablet its lock screen back; since the reboot nobody has
+# unlocked it, so the swipe screen comes up now (staff swipe it away). The catalogue is under it.
+sleep 2
+adb shell wm dismiss-keyguard || adb shell input keyevent KEYCODE_MENU
+sleep 3
 must "Гостиная" "the catalogue stays on screen after the kiosk is off"
 shot 11b-kiosk-off
 
