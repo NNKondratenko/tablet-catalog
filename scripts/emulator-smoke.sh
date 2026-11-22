@@ -128,6 +128,9 @@ shot 7-item-next
 open_admin
 shot 8-service-menu
 tap "30 с"
+# Android explains full screen once per device ("Viewing full screen… Got it"); staff tap it on the
+# first start. Here it is marked as seen, so the hint does not cover the screenshots.
+adb shell settings put secure immersive_mode_confirmations confirmed
 tap "kiosk-on"
 sleep 3
 state=$(lock_state)
