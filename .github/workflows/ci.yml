@@ -86,7 +86,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run on Pixel Tablet, Android 14 (AOSP: a device owner needs a tablet without accounts)
+      - name: Run on Pixel Tablet, Android 14 (AOSP, no accounts, so device owner works)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
