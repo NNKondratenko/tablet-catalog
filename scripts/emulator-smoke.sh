@@ -39,9 +39,10 @@ bounds() {
   dump
   # An exact match first («Обеденные столы» the tile, not «Обеденные столы, стулья…» the description).
   local node
-  node=$(grep -o "<node [^>]*\(text\|content-desc\|resource-id\)=\"$1\"[^>]*>" "$OUT/ui.xml" | head -1)
-  [ -n "$node" ] || node=$(grep -o "<node [^>]*\(text\|content-desc\|resource-id\)=\"[^\"]*$1[^\"]*\"[^>]*>" "$OUT/ui.xml" | head -1)
-  echo "$node" | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]*' | tr '\n' ' '
+  # (|| true: with pipefail a grep that finds nothing would end the script without a word.)
+  node=$(grep -o "<node [^>]*\(text\|content-desc\|resource-id\)=\"$1\"[^>]*>" "$OUT/ui.xml" | head -1 || true)
+  [ -n "$node" ] || node=$(grep -o "<node [^>]*\(text\|content-desc\|resource-id\)=\"[^\"]*$1[^\"]*\"[^>]*>" "$OUT/ui.xml" | head -1 || true)
+  echo "$node" | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]*' | tr '\n' ' ' || true
 }
 tap() {
   local b; b=$(bounds "$1")
@@ -58,8 +59,8 @@ hold() {
   adb shell input swipe $x $y $x $y 3800
   sleep 2
 }
-lock_state() { adb shell dumpsys activity activities | grep -o "mLockTaskModeState=[A-Z_]*" | head -1 | cut -d= -f2; }
-top_activity() { adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -1; }
+lock_state() { adb shell dumpsys activity activities | grep -o "mLockTaskModeState=[A-Z_]*" | head -1 | cut -d= -f2 || true; }
+top_activity() { adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -1 || true; }
 open_admin() {
   hold "logo"
   must "Служебный вход" "PIN prompt"
@@ -113,7 +114,12 @@ must "2 / 4" "full-screen gallery on the second photo"
 tap "close"
 mustnt "2 / 4" "full-screen gallery closed"
 
-# Next item from the card.
+must "Обеденные столы" "breadcrumbs on the item card"
+# Next item: the buttons are at the end of the text column, scroll it first.
+for _ in 1 2 3; do
+  adb shell input swipe 1900 1300 1900 400 400
+  sleep 1
+done
 tap "Круг"
 must "1100 мм" "next item"
 shot 7-item-next

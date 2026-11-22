@@ -44,6 +44,7 @@ import ru.nnk.tabletcatalog.content.ContentSource
 import ru.nnk.tabletcatalog.kiosk.KioskController
 import ru.nnk.tabletcatalog.kiosk.KioskRules
 import ru.nnk.tabletcatalog.kiosk.PinGate
+import ru.nnk.tabletcatalog.nav.Crumb
 import ru.nnk.tabletcatalog.nav.Navigator
 import ru.nnk.tabletcatalog.nav.Route
 
@@ -59,7 +60,9 @@ class NavState {
     fun back() = sync { navigator.back() }
     fun home() = sync { navigator.home() }
     fun revalidate(state: ContentSource.State.Ready) = sync { navigator.revalidate(state.catalog) }
-    fun crumbs(state: ContentSource.State.Ready) = navigator.crumbs(state.catalog)
+    // Reads [stack], the snapshot state, so the breadcrumbs recompose on every move.
+    fun crumbs(state: ContentSource.State.Ready): List<Crumb> =
+        stack.mapNotNull { r -> Navigator.title(state.catalog, r)?.let { Crumb(it, r) } }
 
     private fun sync(block: () -> Unit) {
         block()
