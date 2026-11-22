@@ -216,7 +216,8 @@ private fun SectionTile(section: Section, state: ContentSource.State.Ready, sour
 fun SectionScreen(section: Section, state: ContentSource.State.Ready, source: ContentSource, nav: NavState) {
     val g = gutter()
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(if (LocalWide.current) 300.dp else 260.dp),
+        // A tablet section has few subsections: 2–3 large tiles across instead of a sparse grid.
+        columns = if (LocalWide.current) GridCells.Fixed(section.subsections.size.coerceIn(2, 3)) else GridCells.Adaptive(260.dp),
         contentPadding = PaddingValues(g),
         horizontalArrangement = Arrangement.spacedBy(g),
         verticalArrangement = Arrangement.spacedBy(g),
@@ -241,7 +242,7 @@ fun SectionScreen(section: Section, state: ContentSource.State.Ready, source: Co
 fun SubsectionScreen(sectionId: String, sub: Subsection, state: ContentSource.State.Ready, source: ContentSource, nav: NavState) {
     val g = gutter()
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(if (LocalWide.current) 280.dp else 240.dp),
+        columns = if (LocalWide.current) GridCells.Fixed(sub.items.size.coerceIn(3, 4)) else GridCells.Adaptive(240.dp),
         contentPadding = PaddingValues(g),
         horizontalArrangement = Arrangement.spacedBy(g),
         verticalArrangement = Arrangement.spacedBy(g),

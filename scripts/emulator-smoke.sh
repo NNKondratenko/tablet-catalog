@@ -37,8 +37,11 @@ mustnt() { dump; if has "$1"; then echo "FAIL: «$1» still on screen ($2)"; exi
 # Bounds "x1 y1 x2 y2" of the first node whose text, content-desc or resource-id matches.
 bounds() {
   dump
-  grep -o "<node [^>]*\(text\|content-desc\|resource-id\)=\"[^\"]*$1[^\"]*\"[^>]*>" "$OUT/ui.xml" | head -1 \
-    | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]*' | tr '\n' ' '
+  # An exact match first («Обеденные столы» the tile, not «Обеденные столы, стулья…» the description).
+  local node
+  node=$(grep -o "<node [^>]*\(text\|content-desc\|resource-id\)=\"$1\"[^>]*>" "$OUT/ui.xml" | head -1)
+  [ -n "$node" ] || node=$(grep -o "<node [^>]*\(text\|content-desc\|resource-id\)=\"[^\"]*$1[^\"]*\"[^>]*>" "$OUT/ui.xml" | head -1)
+  echo "$node" | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]*' | tr '\n' ' '
 }
 tap() {
   local b; b=$(bounds "$1")
