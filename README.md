@@ -1,86 +1,88 @@
-# Каталог-презентация для планшета (Android, RuStore)
+# Tablet presentation catalog (Android, RuStore)
 
-Приложение для планшета в шоуруме или на выставке. Посетитель листает каталог: раздел → подраздел → карточка с фотографиями, описанием и характеристиками. Контент хранится в JSON и картинках, поэтому меняется без программиста. Есть режим киоска: планшет нельзя свернуть в другое приложение, через пару минут без касаний каталог сам возвращается на главную, а выйти из режима можно только по PIN. Сборка подписана и готова к публикации в RuStore.
+**English** · [Русский](README.ru.md)
 
-![Главный экран на планшете](docs/screenshots/1-home.png)
+An app for a tablet in a showroom or at a trade show. Visitors browse the catalog: section → subsection → item card with photos, a description and specifications. The content is stored as JSON and image files, so it can be changed without a developer. There is a kiosk mode: visitors can't switch the tablet to another app, the catalog returns to its home screen by itself after a couple of minutes without a touch, and only a PIN turns the mode off. The build is signed and ready for publishing on RuStore (the Russian Android app store).
 
-## Задача
+![Home screen on a tablet](docs/screenshots/1-home.png)
 
-Заказ с fl.ru: «Есть дизайн и контент. Нужно сделать приложение. По сути это каталог. Раздел — подраздел — описание. Размещение на RuStore».
+## The brief
 
-Что было важно:
-- **Контент отдельно от кода.** Заказчик сам добавляет позиции, меняет цены и фото. Ошибку в файле приложение показывает с точным местом и не падает.
-- **Планшет в общественном месте.** Посетитель не должен выйти из каталога в настройки или браузер. Следующий посетитель должен увидеть главный экран, а не карточку, открытую полчаса назад.
-- **Офлайн.** На выставке может не быть интернета, поэтому всё лежит внутри приложения.
-- **Публикация в RuStore.** Подпись одним постоянным ключом, `versionCode` растёт с каждой сборкой.
+A request posted on fl.ru (a Russian freelance marketplace): "We have the design and the content. We need an app. Basically, it's a catalog. Section — subsection — description. Publishing on RuStore."
 
-## Что сделано
+What mattered:
+- **Content separate from code.** The app owner adds items and changes prices and photos without a developer. If the file has an error, the app shows exactly where it is and doesn't crash.
+- **A tablet in a public place.** A visitor must not be able to leave the catalog for the settings or a browser. The next visitor should see the home screen, not an item card opened half an hour ago.
+- **Offline.** There may be no internet at a trade show, so everything ships inside the app.
+- **Publishing on RuStore.** One permanent signing key; `versionCode` goes up with every build.
 
-| | |
-|---|---|
-| ![Раздел](docs/screenshots/2-section.png) | ![Подраздел](docs/screenshots/3-subsection.png) |
-| Раздел: подразделы плитками | Подраздел: модели с ценой |
-| ![Карточка](docs/screenshots/4-item.png) | ![Фото на весь экран](docs/screenshots/6-fullscreen.png) |
-| Карточка: галерея, описание, характеристики, переход к соседней модели | Фото на весь экран, листание свайпом |
-
-- **Навигация.** Главная → раздел → подраздел → карточка. На планшете вверху «хлебные крошки», каждый уровень кликабелен. Кнопка «Назад» и системный жест работают одинаково. Из карточки можно перейти к предыдущей или следующей модели подраздела.
-- **Галерея.** Фотографии листаются свайпом, внизу миниатюры, по нажатию открывается полноэкранный просмотр.
-- **Адаптивная вёрстка.** На планшете карточка в две колонки (фото слева, текст справа), на телефоне в одну. Шрифты на планшете крупнее.
-- **Фирменный стиль из файла.** Название, слоган, логотип, акцентный цвет и цвет фона задаются в `catalog.json`.
-- **Работает без интернета.** У приложения нет разрешения на сеть.
-
-### Режим киоска
+## What was built
 
 | | |
 |---|---|
-| ![PIN](docs/screenshots/8-service-menu.png) | ![Киоск](docs/screenshots/9-kiosk.png) |
-| Служебное меню после PIN | Каталог в режиме киоска: без системных панелей |
+| ![Section](docs/screenshots/2-section.png) | ![Subsection](docs/screenshots/3-subsection.png) |
+| Section: subsections as tiles | Subsection: models with prices |
+| ![Item card](docs/screenshots/4-item.png) | ![Full-screen photo](docs/screenshots/6-fullscreen.png) |
+| Item card: gallery, description, specifications, switching to a neighboring model | Full-screen photo, swipe to browse |
 
-- **Вход в служебное меню.** Нужно удерживать логотип 3 секунды и ввести PIN. Посетитель случайно туда не попадёт. После 5 неверных PIN ввод блокируется на минуту.
-- **Полная блокировка.** Если планшет настроен как выделенное устройство (device owner, см. ниже), нет строки состояния, кнопок «Домой» и «Недавние», шторки уведомлений. После перезагрузки планшета каталог открывается сам вместо рабочего стола, экран блокировки не появляется (если на планшете не задан PIN экрана блокировки).
-- **Закрепление экрана.** На любом планшете без настройки включается системное закрепление приложения.
-- **Возврат на главную** после 30 секунд – 10 минут без касаний. Закрываются и открытые фото, и служебные окна.
-- **Экран не гаснет**, пока включён режим киоска.
-- **Выключение режима** только из служебного меню, по PIN.
+- **Navigation.** Home → section → subsection → item card. On a tablet there are breadcrumbs at the top, and every level is tappable. The Back button and the system back gesture work the same way. From an item card you can go to the previous or next model in its subsection.
+- **Gallery.** Swipe through the photos, with thumbnails below. A tap opens a full-screen view.
+- **Adaptive layout.** On a tablet the item card has two columns (photos on the left, text on the right); on a phone it has one. Fonts are larger on a tablet.
+- **Branding from the file.** The name, tagline, logo, accent color and background color are set in `catalog.json`.
+- **Works offline.** The app has no network permission.
 
-## Как менять контент
+### Kiosk mode
 
-Весь каталог лежит в папке `app/src/main/assets/catalog/`:
+| | |
+|---|---|
+| ![PIN](docs/screenshots/8-service-menu.png) | ![Kiosk](docs/screenshots/9-kiosk.png) |
+| Service menu after the PIN | Catalog in kiosk mode: no system bars |
+
+- **Getting into the service menu.** Press and hold the logo for 3 seconds, then enter the PIN. A visitor won't get there by accident. After 5 wrong PINs, entry is blocked for a minute.
+- **Full lockdown.** If the tablet is set up as a dedicated device (device owner, see below), there is no status bar, no Home or Recents button and no notification shade. After a reboot, the catalog opens by itself instead of the Android home screen, and the lock screen doesn't appear (unless a lock screen PIN is set on the tablet).
+- **Screen pinning.** On any tablet without that setup, Android's built-in screen pinning is turned on.
+- **Back to the home screen** after 30 seconds to 10 minutes without a touch. Open photos and service windows close too.
+- **The screen stays on** while kiosk mode is on.
+- **Turning the mode off** is possible only from the service menu, with the PIN.
+
+## Changing the content
+
+The whole catalog is in the `app/src/main/assets/catalog/` folder:
 
 ```
 catalog/
-├── catalog.json      ← тексты, цены, структура
-└── images/           ← фотографии (JPG или PNG, лучше 1200×900 и больше, 4:3)
+├── catalog.json      ← text, prices, structure
+└── images/           ← photos (JPG or PNG, ideally 1200×900 or larger, 4:3)
 ```
 
-Структура `catalog.json`:
+The structure of `catalog.json` (the text values are in Russian, like the shipped catalog):
 
 ```jsonc
 {
   "company": {
-    "name": "Ольхово",                       // в шапке на всех экранах
-    "tagline": "Мебель из массива…",          // крупный текст на главной (необязательно)
-    "logo": "images/logo.png",                // необязательно; без него — значок приложения
-    "footer": "Цены указаны за базовый…"      // строка внизу главной (необязательно)
+    "name": "Ольхово",                       // in the header on every screen
+    "tagline": "Мебель из массива…",          // large text on the home screen (optional)
+    "logo": "images/logo.png",                // optional; without it, the app icon is shown
+    "footer": "Цены указаны за базовый…"      // a line at the bottom of the home screen (optional)
   },
-  "theme": { "accent": "#2F4A3A", "background": "#F4F1EC" },   // необязательно
-  "kiosk": { "pin": "1234", "idleSeconds": 120 },                // PIN до смены на планшете, таймаут
-  "sections": [                               // разделы
+  "theme": { "accent": "#2F4A3A", "background": "#F4F1EC" },   // optional
+  "kiosk": { "pin": "1234", "idleSeconds": 120 },                // PIN (until changed on the tablet), idle timeout
+  "sections": [                               // sections
     {
-      "id": "dining",                         // латиница, цифры, дефис; уникален в своём списке
+      "id": "dining",                         // lowercase Latin letters, digits, hyphens; unique within its list
       "title": "Столовая",
-      "description": "Обеденные столы, стулья и скамьи",          // необязательно
-      "cover": "images/cover-dining.jpg",                          // необязательно
-      "subsections": [                        // подразделы
+      "description": "Обеденные столы, стулья и скамьи",          // optional
+      "cover": "images/cover-dining.jpg",                          // optional
+      "subsections": [                        // subsections
         {
           "id": "tables",
           "title": "Обеденные столы",
-          "items": [                          // позиции
+          "items": [                          // items
             {
               "id": "ladoga",
               "title": "Стол «Ладога»",
-              "subtitle": "На 6–8 человек",   // необязательно
-              "price": "от 96 000 ₽",         // необязательно, любой текст
+              "subtitle": "На 6–8 человек",   // optional
+              "price": "от 96 000 ₽",         // optional, any text
               "images": ["images/table-ladoga-1.jpg", "images/table-ladoga-2.jpg"],
               "description": "Первый абзац.\n\nВторой абзац.",
               "specs": { "Размеры": "1800 × 900 × 750 мм", "Материал": "Массив дуба" }
@@ -93,74 +95,74 @@ catalog/
 }
 ```
 
-- Порядок разделов, позиций и строк характеристик на экране такой же, как в файле.
-- Если у раздела или подраздела нет `cover`, на плитке будет первое фото первой позиции.
-- Пустая строка в `description` начинает новый абзац.
+- Sections, items and spec rows appear on screen in the same order as in the file.
+- If a section or subsection has no `cover`, its tile shows the first photo of the first item.
+- An empty line in `description` starts a new paragraph.
 
-Обновить контент можно двумя способами:
+There are two ways to update the content:
 
-1. **Через GitHub (новая версия приложения).** Отредактировать `catalog.json` и загрузить фото прямо на сайте GitHub. CI проверит файл: опечатки в названиях полей, пропущенные обязательные поля, отсутствующие фото, повторяющиеся `id`. Ошибка будет показана с местом в файле, например `sections[1].subsections[0].items[2].title: поле обязательно`. Если ошибок нет, CI соберёт новый APK.
-2. **Прямо на планшете, без новой сборки.** Подключить планшет к компьютеру по USB и скопировать папку `catalog` (с тем же `catalog.json` и `images/`) в `Android/data/ru.nnk.tabletcatalog/files/`. В служебном меню нажать «Перечитать контент». Если файл с ошибкой, приложение покажет встроенный каталог, а в служебном меню будет список ошибок. Витрина при этом не сломается.
+1. **Through GitHub (a new app version).** Edit `catalog.json` and upload photos right on the GitHub website. CI checks the file: typos in field names, missing required fields, missing photos, duplicate `id` values. An error is shown with its place in the file, for example `sections[1].subsections[0].items[2].title: поле обязательно` (Russian for "field is required"). If there are no errors, CI builds a new APK.
+2. **Directly on the tablet, without a new build.** Connect the tablet to a computer over USB and copy the `catalog` folder (the same layout: `catalog.json` and `images/`) to `Android/data/ru.nnk.tabletcatalog/files/`. In the service menu, tap "Перечитать контент" (Reload content). If the file has errors, the app shows the built-in catalog, and the service menu lists the errors. The showcase keeps working either way.
 
-   ![Служебное меню: файл на планшете с ошибкой](docs/screenshots/13-broken-device-file.png)
+   ![Service menu: the file on the tablet has an error](docs/screenshots/13-broken-device-file.png)
 
-## Настройка выделенного планшета (полный киоск)
+## Setting up a dedicated tablet (full kiosk)
 
-Один раз, до входа в Google-аккаунт на планшете (или после сброса):
+Do this once, before signing in to a Google account on the tablet (or after a factory reset):
 
-1. Включить на планшете отладку по USB (Настройки → О планшете → 7 раз нажать «Номер сборки» → Для разработчиков → Отладка по USB).
-2. Установить приложение (из RuStore или APK) и выполнить с компьютера:
+1. Enable USB debugging on the tablet (Settings → About tablet → tap "Build number" 7 times → Developer options → USB debugging).
+2. Install the app (from RuStore or as an APK) and run this from a computer:
    ```
    adb shell dpm set-device-owner ru.nnk.tabletcatalog/.kiosk.KioskAdminReceiver
    ```
-3. Открыть каталог, удерживать логотип 3 секунды, ввести PIN, нажать «Включить режим киоска».
-4. При первом включении Android один раз показывает подсказку о полноэкранном режиме. Нажать «Понятно», больше она не появится.
+3. Open the catalog, press and hold the logo for 3 seconds, enter the PIN and tap "Включить режим киоска" (Turn on kiosk mode).
+4. The first time, Android shows a one-time hint about full-screen mode. Tap "Got it" and it won't appear again.
 
-Снять режим device owner можно только сбросом планшета. Без шага 2 режим киоска тоже работает, но через системное закрепление экрана.
+Device owner mode can only be removed by a factory reset. Without step 2, kiosk mode still works, but through Android's built-in screen pinning.
 
-## Публикация в RuStore
+## Publishing on RuStore
 
-Сборку делает GitHub Actions. На каждый тег `v*` (например, `v1.0.0`) он публикует подписанные `TabletCatalog.apk` и `TabletCatalog.aab` в [Releases](../../releases). `versionCode` берётся из номера сборки CI и всегда растёт.
+GitHub Actions builds the app. For every `v*` tag (for example, `v1.0.0`) it publishes the signed `TabletCatalog.apk` and `TabletCatalog.aab` to [Releases](../../releases). `versionCode` comes from the CI run number, so it always goes up.
 
-Ключ подписи хранится в секретах репозитория: `RELEASE_KEYSTORE_B64` (PKCS12 в base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` и `RELEASE_KEY_PASSWORD`. **Резервную копию ключа нужно хранить отдельно.** RuStore проверяет, что каждое обновление подписано тем же сертификатом. Если подпись сменится, все версии придётся загружать и публиковать заново.
+The signing key is kept in the repository secrets: `RELEASE_KEYSTORE_B64` (PKCS12 in base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. **Keep a backup copy of the key separately.** RuStore checks that every update is signed with the same certificate. If the signature changes, all versions will have to be uploaded and published again.
 
-Чек-лист консоли RuStore ([справка RuStore](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication/)):
+RuStore Console checklist ([RuStore help](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication/)):
 
-- [ ] Аккаунт разработчика в [консоли RuStore](https://console.rustore.ru/). Новое приложение может создать пользователь с ролью «Владелец компании».
-- [ ] Файл. Самый простой вариант — **APK** из Releases: он уже подписан. **AAB** тоже принимается, но для него подпись загружается в консоль отдельно, до загрузки файла.
-- [ ] Название до 30 символов, уникальное. Например, «Ольхово. Каталог».
-- [ ] Краткое описание до 80 символов. Подробное описание до 4000 символов.
-- [ ] Категория и возрастное ограничение.
-- [ ] Иконка 512×512 px, PNG или JPG, до 3 МБ, без прозрачного фона.
-- [ ] Скриншоты: не меньше 3 для телефона, PNG или JPG до 3 МБ. Скриншоты для планшета загружаются отдельно, до 5 МБ, их можно взять из `docs/screenshots` или артефакта CI `emulator-shots`.
-- [ ] Контакты разработчика: email, сайт, группа ВК или MAX (хотя бы одно).
-- [ ] «Безопасность данных». Приложение не собирает данные пользователей и не ходит в сеть, поэтому политика конфиденциальности ему не нужна.
-- [ ] «Что нового» заполняется в каждой версии.
-- [ ] Для обновления: подпись совпадает с прошлой версией, `versionCode` больше прошлого (CI обеспечивает и то, и другое).
+- [ ] A developer account in the [RuStore Console](https://console.rustore.ru/). A new app can be created by a user with the "Владелец компании" (Company owner) role.
+- [ ] The file. The simplest option is the **APK** from Releases: it is already signed. An **AAB** is accepted too, but then the signing key is uploaded to the console separately, before the file.
+- [ ] App name: up to 30 characters, unique. For example, "Ольхово. Каталог" (Olkhovo. Catalog).
+- [ ] Short description: up to 80 characters. Full description: up to 4,000 characters.
+- [ ] Category and age rating.
+- [ ] Icon: 512×512 px, PNG or JPG, up to 3 MB, no transparent background.
+- [ ] Screenshots: at least 3 for phones, PNG or JPG up to 3 MB. Tablet screenshots are uploaded separately, up to 5 MB; you can take them from `docs/screenshots` or the `emulator-shots` CI artifact.
+- [ ] Developer contacts, at least one: email, website, a group on VK (a Russian social network) or MAX (a Russian messenger).
+- [ ] "Безопасность данных" (Data safety). The app collects no user data and doesn't go online, so it doesn't need a privacy policy.
+- [ ] "Что нового" (What's new) is filled in for every version.
+- [ ] For an update: the signature matches the previous version, and `versionCode` is higher than before (CI takes care of both).
 
-## Проверки
+## Testing
 
-- **Юнит-тесты** (`app/src/test`):
-  - разбор `catalog.json`: обязательные поля, типы, `id`, пустые списки, BOM, сообщения об ошибках с путём в файле;
-  - навигация: стек, «Назад», «хлебные крошки», переход к соседям, сохранение места после перезагрузки контента;
-  - правила киоска: PIN, блокировка после неверных попыток, таймер бездействия;
-  - поставляемый каталог: ошибок и предупреждений нет, все фото на месте, лишних файлов нет.
-- **Эмулятор Pixel Tablet, Android 14** (`scripts/emulator-smoke.sh`) на каждый push устанавливает release-APK и проверяет:
-  1. Проход по каталогу до карточки, листание галереи, полноэкранный просмотр, переход к следующей модели.
-  2. Режим киоска как device owner: блокировка задачи, кнопка «Домой» не выводит из каталога, возврат на главную через 30 секунд без касаний.
-  3. Настоящая перезагрузка планшета: каталог открывается сам вместо рабочего стола и снова блокируется.
-  4. Неверный PIN отклоняется, выход из режима по верному PIN.
-  5. Загрузка контента из папки планшета и откат на встроенный каталог при битом файле.
-  6. Вёрстка телефона на той же сборке.
+- **Unit tests** (`app/src/test`):
+  - `catalog.json` parsing: required fields, types, `id` values, empty lists, BOM, error messages with the path in the file;
+  - navigation: the stack, Back, breadcrumbs, moving to neighboring items, keeping your place after a content reload;
+  - kiosk rules: PIN, lockout after wrong attempts, idle timer;
+  - the shipped catalog: no errors or warnings, every photo in place, no extra files.
+- **Pixel Tablet emulator, Android 14** (`scripts/emulator-smoke.sh`): on every push, it installs the release APK and checks:
+  1. Walking through the catalog to an item card, swiping the gallery, the full-screen view, moving to the next model.
+  2. Kiosk mode as device owner: lock task mode, the Home button doesn't take you out of the catalog, back to the home screen after 30 seconds without a touch.
+  3. A real reboot of the tablet: the catalog opens by itself instead of the Android home screen and locks again.
+  4. A wrong PIN is rejected; the right PIN turns the mode off.
+  5. Loading content from the tablet's folder, and falling back to the built-in catalog when the file is broken.
+  6. The phone layout on the same build.
 
-  Скриншоты в этом README сделаны этим прогоном.
+  The screenshots in this README come from this run.
 
 | | |
 |---|---|
-| ![Телефон: главная](docs/screenshots/14-phone-home.png) | ![Телефон: карточка](docs/screenshots/15-phone-item.png) |
+| ![Phone: home screen](docs/screenshots/14-phone-home.png) | ![Phone: item card](docs/screenshots/15-phone-item.png) |
 
-## Стек
+## Tech stack
 
-Kotlin, Jetpack Compose (Material 3), Coil 3, kotlinx.serialization (JSON), Android Lock Task / Device Policy Manager, GitHub Actions с эмулятором.
+Kotlin, Jetpack Compose (Material 3), Coil 3, kotlinx.serialization (JSON), Android Lock Task / Device Policy Manager, GitHub Actions with an emulator.
 
-Стартовое наполнение — каталог условной мебельной мастерской «Ольхово», заказчик заменяет его своим контентом. Фотографии мебели — рендеры наших 3D-моделей (`tools/render/render.py`).
+The starter content is the catalog of "Ольхово" (Olkhovo), a fictional furniture workshop; the app owner replaces it with their own content. The furniture photos are renders of our own 3D models (`tools/render/render.py`).
